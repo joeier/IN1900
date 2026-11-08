@@ -1,4 +1,4 @@
-from SEIR0 import *
+from SEIR0 import SEIR0, solve_SEIR, np, plt
 
 
 # a)
@@ -61,21 +61,15 @@ def plot_SEIR(t, u, components=["S", "I", "Ia", "R"]):
         "R": 5
     }
     
-    u_keys = u_index.keys()
-    all_components = list(u_keys)
+    all_components = list(u_index.keys())
     for key in all_components:
         if key not in components:
             u_index.pop(key)
     
-    N = len(t)
     plot_data = {}
-    for key in u_keys:
-        plot_data[key] = np.zeros(N)
+    for key, index in u_index.items():
+        plot_data[key] = np.asarray([step[index] for step in u])
 
-    for i in range(N):
-        for key in plot_data.keys():
-            plot_data[key][i] = u[i][u_index[key]]
-    
     # # Disse linjene printer det største antallet smittede som trenger ventilatorbehandling. Med de parameterene vi bruker i oppgaven, får vi ca. 12927 pasienter som trenger ventilator. Det er langt mer enn de 700 som vi har i Norge
     # I_peak = max(plot_data["I"])
     # hospital = I_peak / 100 * 20
@@ -84,6 +78,7 @@ def plot_SEIR(t, u, components=["S", "I", "Ia", "R"]):
 
     for key, value in plot_data.items():
         plt.plot(t, value, label=key)
+    plt.title("Solution of the SEIR model")
     plt.xlabel("Time (days)")
     plt.ylabel("Number in each category")
     plt.legend()
@@ -92,7 +87,9 @@ def plot_SEIR(t, u, components=["S", "I", "Ia", "R"]):
 if __name__ == "__main__":
     test_SEIR_beta_const()
     test_SEIR_beta_var()
+
     model = SEIR(beta = 0.4)
     t, u = solve_SEIR(model, T = 200, N = 400,
     S_0 = 5.5e6, E2_0 = 100)
+    
     plot_SEIR(t,u)

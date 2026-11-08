@@ -88,6 +88,7 @@ def plot_SEIR(t, u):
 
     for key, value in plot_data.items():
         plt.plot(t, value, label=key)
+    plt.title("Solution of the SEIR model")
     plt.xlabel("Time (days)")
     plt.ylabel("Number in each category")
     plt.legend()

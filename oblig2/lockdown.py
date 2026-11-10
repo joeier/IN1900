@@ -1,5 +1,5 @@
-from outbreak import R_to_beta
-from datetime import date, timedelta
+from outbreak import R_to_beta, np, plt
+from datetime import date
 
 
 class Beta:
@@ -23,6 +23,7 @@ class Beta:
                 delta = current_date - first_date
                 self.dates.append(delta.days)
 
+
     def __call__(self, t):
         corresponding_beta = self.betas[0]
         for beta, date in zip(self.betas, self.dates):
@@ -33,11 +34,41 @@ class Beta:
 
         return corresponding_beta
 
+
     def plot(self, T):
-        print("helloo")
+        N = 1000
+        t = np.linspace(0, T, N)
+        beta = np.zeros(N)
+        for i in range(N):
+            beta[i] = self(t[i])
+        plt.plot(t, beta)
+        plt.title("The time-varying beta")
+        plt.xlabel("Time (days)")
+        plt.ylabel("beta")
+        plt.show()
+
 
     def _str2date(self, string):
         day, month, year = (int(n) for n in string.split("."))
         return date(year, month, day)
 
-test = Beta("lib/r_values.txt")
+
+def test_Beta():
+    beta_func = Beta("r_values.txt")
+    expected = ((32 / 47), (5 / 47))
+    computed = (beta_func(28), beta_func(29))
+    tol = 1e-10
+    msg = "The Beta class is not working properly"
+    for exp, com in zip(expected, computed):
+        assert (exp - com) < tol , msg
+
+
+if __name__ == "__main__":
+    from SEIR import SEIR, solve_SEIR, plot_SEIR
+    test_Beta()
+    beta = Beta("r_values.txt")
+    beta.plot(600)
+    model = SEIR(beta)
+    t, u = solve_SEIR(model, T=600, N = 600,
+    S_0=5.5e6, E2_0=100)
+    plot_SEIR(t, u, components = ["I", "Ia"])

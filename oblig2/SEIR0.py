@@ -1,4 +1,4 @@
-from lib.ODESolver import *
+from ODESolver import *
 import matplotlib.pyplot as plt
 
 

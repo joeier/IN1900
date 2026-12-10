@@ -56,15 +56,15 @@ def test_SEIR0():
 def solve_SEIR(model, T, N, S_0, E2_0):
     u0 = [S_0, 0, E2_0, 0, 0, 0]
     t_span = (0, T)
-    solver = RungeKutta4(model)
+    solver = BackwardEuler(model)
     solver.set_initial_condition(u0)
     return solver.solve(t_span, N)
 
 def test_solve_SEIR():
     t, u = solve_SEIR(SEIR0(), 100, 200, 1000, 10)
-    msg = "The solve_SEIR function is not working properly"
     expected = 1010
     computed = sum(u[-1])
+    msg = f"Expected {expected}, got {computed}"
     tol = 1e-10
     assert (expected - computed) < tol, msg
 

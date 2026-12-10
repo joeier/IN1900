@@ -90,7 +90,16 @@ class RungeKutta4(ODESolver):
         k3 = f(t[n] + dt2, u[n] + dt2 * k2, )
         k4 = f(t[n] + dt, u[n] + dt * k3, )
         return u[n] + (dt / 6.0) * (k1 + 2.0 * k2 + 2.0 * k3 + k4)
+import scipy.optimize as sciop
 
+
+class BackwardEuler(ODESolver):
+    def advance(self):
+        u, f, n, t = self.u, self.f, self.n, self.t
+        dt = self.dt
+        fun = lambda x : u[n] + dt * f(t[n+1], x) - x
+        sol = sciop.root(fun, u[n])
+        return sol.x
 
 def test_exact_numerical_solution():
     """
